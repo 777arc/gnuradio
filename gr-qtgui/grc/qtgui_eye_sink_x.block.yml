@@ -91,7 +91,7 @@ parameters:
     label: Trigger Slope
     category: Trigger
     dtype: enum
-    default: qtgui.TRIG_MODE_POS
+    default: qtgui.TRIG_SLOPE_POS
     options: [qtgui.TRIG_SLOPE_POS, qtgui.TRIG_SLOPE_NEG]
     option_labels: [Positive, Negative]
     hide: part
