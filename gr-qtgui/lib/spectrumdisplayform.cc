@@ -29,6 +29,19 @@ SpectrumDisplayForm::SpectrumDisplayForm(QWidget* parent)
 {
     setupUi(this);
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    // Qt6 removed QComboBox::activated(const QString&), which is the signal the
+    // .ui file connects the FFT Size selector with. The connection is made by
+    // name at run time, so it does not fail to build -- it warns once and leaves
+    // the selector dead. Remake it against the int overload, which both Qt
+    // versions have. Qt5 keeps its own connection working, so the desktop build
+    // is unaffected.
+    connect(FFTSizeComboBox,
+            QOverload<int>::of(&QComboBox::activated),
+            this,
+            [this](int index) { fftComboBoxSelectedCB(FFTSizeComboBox->itemText(index)); });
+#endif
+
     _intValidator.setBottom(0);
     _frequencyDisplayPlot = new FrequencyDisplayPlot(1, FrequencyPlotDisplayFrame);
     _waterfallDisplayPlot = new WaterfallDisplayPlot(1, WaterfallPlotDisplayFrame);
