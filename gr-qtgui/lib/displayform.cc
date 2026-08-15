@@ -13,6 +13,10 @@
 #include <QFileDialog>
 #include <QPixmap>
 
+#ifdef __EMSCRIPTEN__
+#include <qtgui_plot_title.hpp>
+#endif
+
 namespace {
 
 void savePixmap(const QPixmap& pixmap, const QString& filename, const QString& filetype)
@@ -199,7 +203,17 @@ void DisplayForm::closeEvent(QCloseEvent* e)
 
 void DisplayForm::setUpdateTime(double t) { d_update_time = t; }
 
-void DisplayForm::setTitle(const QString& title) { d_display_plot->setTitle(title); }
+void DisplayForm::setTitle(const QString& title)
+{
+#ifdef __EMSCRIPTEN__
+    // In the browser a sink is a tile of the runner's grid layout, so the title
+    // goes inside the canvas rather than into Qwt's title widget above it, which
+    // would shorten the plot. See blocks/src/qtgui_plot_title.hpp.
+    wasm_qtgui::set_canvas_title(d_display_plot, title);
+#else
+    d_display_plot->setTitle(title);
+#endif
+}
 
 void DisplayForm::setLineLabel(unsigned int which, const QString& label)
 {

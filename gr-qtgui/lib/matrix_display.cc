@@ -11,6 +11,10 @@
 #include <QDebug>
 #include <vector>
 
+#ifdef __EMSCRIPTEN__
+#include <qtgui_plot_title.hpp>
+#endif
+
 matrix_display::matrix_display(const std::string& name,
                                unsigned int num_cols,
                                unsigned int vlen,
@@ -62,6 +66,13 @@ matrix_display::matrix_display(const std::string& name,
     d_hLayout = new QHBoxLayout();
     d_hLayout->addWidget(d_plot);
     this->setLayout(d_hLayout);
+
+#ifdef __EMSCRIPTEN__
+    // Upstream accepts `name` and shows it nowhere; every other sink here draws
+    // its name inside the canvas (see blocks/src/qtgui_plot_title.hpp), so this
+    // one does too.
+    wasm_qtgui::set_canvas_title(d_plot, QString::fromStdString(name));
+#endif
 
     initialize_mouse_actions();
 }
