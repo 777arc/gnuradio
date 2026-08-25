@@ -8,7 +8,11 @@
 ########################################################################
 include(GrPython)
 
-set(PY_QT_IMPORT "from PyQt5 import Qt, QtCore, QtWidgets")
+set(PY_QT_IMPORT "\
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QValidator
+from PyQt6.QtWidgets import QApplication, QDial, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QSlider, QWidget
+")
 
 configure_file(range.py.cmakein "${CMAKE_CURRENT_BINARY_DIR}/range.py" @ONLY)
 configure_file(util.py.cmakein "${CMAKE_CURRENT_BINARY_DIR}/util.py" @ONLY)
@@ -61,7 +65,7 @@ if(ENABLE_TESTING)
         if(CMAKE_CROSSCOMPILING)
             get_filename_component(py_qa_test_file ${py_qa_test_file} NAME)
         endif(CMAKE_CROSSCOMPILING)
-        gr_add_test(${py_qa_test_name} ${QA_PYTHON_EXECUTABLE} -B ${py_qa_test_file})
+        gr_add_test(${py_qa_test_name} ${QA_DISPLAY_SERVER} ${QA_PYTHON_EXECUTABLE} -B ${py_qa_test_file})
     endforeach(py_qa_test_file)
 endif(ENABLE_TESTING)
 

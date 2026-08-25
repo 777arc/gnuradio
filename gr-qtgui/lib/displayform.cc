@@ -182,7 +182,7 @@ void DisplayForm::mousePressEvent(QMouseEvent* e)
         // without waiting synchronously for it to close.
         d_menu->popup(e->globalPosition().toPoint());
 #else
-        d_menu->exec(e->globalPos());
+        d_menu->exec(e->globalPosition().toPoint());
 #endif
     }
 }
