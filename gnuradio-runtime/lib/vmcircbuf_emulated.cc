@@ -61,7 +61,22 @@ gr::vmcircbuf_factory* vmcircbuf_emulated_factory::singleton()
     return s_the_factory;
 }
 
-int vmcircbuf_emulated_factory::granularity() { return gr::pagesize(); }
+int vmcircbuf_emulated_factory::granularity()
+{
+#ifdef __EMSCRIPTEN__
+    // This backend owns an ordinary contiguous 2N-byte allocation; unlike the
+    // mmap-backed factories it creates no virtual mappings and therefore has
+    // no page-alignment requirement. Reporting WASM's 64 KiB page here made a
+    // float stream's smallest logical buffer 16,384 items, even when a block
+    // requested a much smaller max output buffer.
+    return 1;
+#else
+    // Preserve the existing desktop behavior if the emulated fallback is ever
+    // selected there. Browser-only changes in the GNU Radio submodule must not
+    // alter a native build.
+    return gr::pagesize();
+#endif
+}
 
 gr::vmcircbuf* vmcircbuf_emulated_factory::make(size_t size)
 {
