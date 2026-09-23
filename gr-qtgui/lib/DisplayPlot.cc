@@ -33,8 +33,8 @@ DisplayPlot::DisplayPlot(int nplots, QWidget* parent)
     QwtPainter::setPolylineSplitting(false);
 
 #ifdef __EMSCRIPTEN__
-    // No canvas backing pixmap, and paint immediately. See the header for why
-    // Qwt's default leaves a plot showing a rectangle of uninitialized heap.
+    // No canvas backing pixmap. See the header for why Qwt's default leaves a
+    // plot showing a rectangle of uninitialized heap.
     wasm_qtgui::configure_plot_canvas(this);
 #endif
 
