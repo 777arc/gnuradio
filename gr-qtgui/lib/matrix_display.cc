@@ -12,6 +12,7 @@
 #include <vector>
 
 #ifdef __EMSCRIPTEN__
+#include <qtgui_plot_canvas.hpp>
 #include <qtgui_plot_title.hpp>
 #endif
 
@@ -43,6 +44,11 @@ matrix_display::matrix_display(const std::string& name,
       d_z_max(z_max),
       d_z_min(z_min)
 {
+#ifdef __EMSCRIPTEN__
+    // As in DisplayPlot, which this display does not derive from.
+    wasm_qtgui::configure_plot_canvas(d_plot);
+#endif
+
     set_color_map(color_map);
 
     set_x_axis_label(x_axis_label);
