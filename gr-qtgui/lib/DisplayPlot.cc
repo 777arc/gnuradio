@@ -11,6 +11,7 @@
 #include <gnuradio/qtgui/DisplayPlot.h>
 
 #include <qwt_legend.h>
+#include <qwt_plot_canvas.h>
 #include <qwt_scale_draw.h>
 #include <QColor>
 #include <QDebug>
@@ -27,6 +28,23 @@ DisplayPlot::DisplayPlot(int nplots, QWidget* parent)
 
     // Disable polygon clipping
     QwtPainter::setPolylineSplitting(false);
+
+#ifdef __EMSCRIPTEN__
+    // Keep live plots out of the browser's deferred paint queue, and do without
+    // Qwt's full-canvas backing pixmap. It is expensive to recreate in WASM, and
+    // it is also a correctness problem here: QwtPlotCanvas::backingStore() leaves
+    // the new pixmap *uninitialized* for a canvas with WA_OpaquePaintEvent, on
+    // the assumption that the repaint which follows covers every pixel of it --
+    // but that repaint is clipped to the paint event's region. A partial region
+    // arriving on the resize that reallocated the pixmap leaves the rest of it
+    // holding whatever the heap held, which the canvas then blits and draws the
+    // grid and the trace on top of. That is the black-with-a-grid corner a
+    // Frequency Sink or Constellation Sink would otherwise show.
+    if (auto* plot_canvas = qobject_cast<QwtPlotCanvas*>(canvas())) {
+        plot_canvas->setPaintAttribute(QwtPlotCanvas::ImmediatePaint, true);
+        plot_canvas->setPaintAttribute(QwtPlotCanvas::BackingStore, false);
+    }
+#endif
 
     QColor default_palette_color = QColor("white");
     setPaletteColor(default_palette_color);

@@ -15,7 +15,6 @@
 #include <gnuradio/qtgui/TimeDomainDisplayPlot.h>
 
 #include <qwt_legend.h>
-#include <qwt_plot_canvas.h>
 #include <qwt_scale_draw.h>
 #include <QColor>
 #include <cmath>
@@ -73,15 +72,6 @@ private:
 TimeDomainDisplayPlot::TimeDomainDisplayPlot(int nplots, QWidget* parent)
     : DisplayPlot(nplots, parent), d_xdata(1024)
 {
-#ifdef __EMSCRIPTEN__
-    // Keep live plots out of the browser's deferred paint queue and avoid Qwt's
-    // full-canvas backing pixmap, which is expensive to recreate in WASM.
-    if (auto* plot_canvas = qobject_cast<QwtPlotCanvas*>(canvas())) {
-        plot_canvas->setPaintAttribute(QwtPlotCanvas::ImmediatePaint, true);
-        plot_canvas->setPaintAttribute(QwtPlotCanvas::BackingStore, false);
-    }
-#endif
-
     d_numPoints = d_xdata.size();
 
     d_zoomer = new TimeDomainDisplayZoomer(canvas(), 0);
